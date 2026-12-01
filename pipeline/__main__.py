@@ -85,6 +85,8 @@ def cmd_add(a):
     key = existing.get(doi) or a.key_override or resolve.new_citekey(entry, taken_keys())
 
     d = WORK / key
+    if key in {p["citekey"] for p in dataset.read("papers.csv")} and not a.key_override:
+        raise SystemExit(f"{key} is already in the dataset ({doi}); to re-extract it, run: python -m pipeline run {key}")
     d.mkdir(parents=True, exist_ok=True)
     st = {"citekey": key, "input": src, "doi": doi, "entry": entry, "in_bib": doi in in_bib,
           "stage": "resolved", "log": [f"{datetime.date.today()} resolved {doi} -> {key}"]}
